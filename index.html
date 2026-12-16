@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Scheduling Lab</title>
+<meta name="description" content="Five CPU scheduling algorithms on one job script: FCFS, SJN, SRTN, Priority and Round Robin.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="glyph">&#9622;</span><span><b>CPU</b>&#8202;<span class="word">Scheduling Lab</span></span></div>
+  <div class="spacer"></div>
+  <div class="taglist">
+    <span>FCFS</span><span>SJN</span><span>SRTN</span><span>Priority</span><span>RR</span>
+  </div>
+</header>
+
+<main class="shell">
+
+  <section class="panel script-panel">
+   <div class="script-inner">
+    <div class="panel-head">
+      <div>
+        <span class="kicker">workload</span>
+        <h1>Job script</h1>
+      </div>
+      <span class="badge quiet" id="count">-</span>
+    </div>
+
+    <p class="lede">One process per line: <code>name arrival burst priority</code>.
+      The text is the whole input, the page reads it as you type.</p>
+
+    <div class="editor">
+      <div class="gutter" id="gutter"></div>
+      <textarea id="script" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="job script"></textarea>
+    </div>
+
+    <div class="controls">
+      <label class="field">slice
+        <input id="quantum" type="number" min="1" step="1" value="3" aria-label="round robin slice">
+      </label>
+      <div class="presets">
+        <button type="button" data-example="A">A</button>
+        <button type="button" data-example="B">B</button>
+        <button type="button" data-example="C">C</button>
+        <button type="button" id="clear">clear</button>
+      </div>
+    </div>
+
+    <div class="problems" id="problems" hidden></div>
+
+    <details class="help">
+      <summary>how the script is read</summary>
+      <pre># a comment
+quantum 4
+P1   0   7   3
+P2   3   4   2
+P3   5   2</pre>
+      <ul>
+        <li>fields: name, arrival, burst, optional priority (0 when left out)</li>
+        <li>spaces, tabs or commas between the fields</li>
+        <li><code>quantum 4</code> sets the Round Robin slice for the whole script</li>
+        <li>a smaller priority number means a higher priority</li>
+      </ul>
+    </details>
+   </div>
+  </section>
+
+  <section class="panel results">
+
+    <div class="section" id="sec-compare">
+      <div class="section-head"><span class="num">01</span><h2>Comparison</h2>
+        <span class="note">click a row to inspect it</span></div>
+      <p class="verdict" id="verdict"></p>
+      <div class="scroll"><table id="ledger"><thead><tr>
+        <th>algorithm</th><th>avg wait</th><th>avg turnaround</th><th>avg response</th>
+        <th>cpu busy</th><th>switches</th><th>finishes at</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="section" id="sec-timeline">
+      <div class="section-head"><span class="num">02</span><h2>Timeline</h2>
+        <span class="note">one lane per algorithm, shared time axis</span></div>
+      <figure class="chart">
+        <div id="lanes"></div>
+        <div class="legend" id="legend"></div>
+      </figure>
+    </div>
+
+    <div class="section" id="sec-jobs">
+      <div class="section-head"><span class="num">03</span><h2 id="detail-title">Per job</h2>
+        <span class="note" id="detail-note"></span></div>
+      <div class="scroll"><table id="jobs"><thead><tr>
+        <th>job</th><th>arrive</th><th>burst</th><th>prio</th><th>start</th><th>finish</th>
+        <th>turnaround</th><th>wait</th><th>wait shape</th><th>response</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <span>CPU Scheduling Lab &middot; five algorithms, one workload, computed in the browser</span>
+  <span>the command line version: <code>python lab.py</code></span>
+</footer>
+
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
