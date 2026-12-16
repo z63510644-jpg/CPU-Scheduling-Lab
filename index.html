@@ -5,36 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CPU Scheduling Lab</title>
 <meta name="description" content="Five CPU scheduling algorithms on one job script: FCFS, SJN, SRTN, Priority and Round Robin.">
+<meta name="theme-color" content="#f6f7fa">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand"><span class="glyph">&#9622;</span><span><b>CPU</b>&#8202;<span class="word">Scheduling Lab</span></span></div>
-  <div class="spacer"></div>
-  <div class="taglist">
-    <span>FCFS</span><span>SJN</span><span>SRTN</span><span>Priority</span><span>RR</span>
-  </div>
+<header class="masthead">
+  <div class="brandline"><span class="mark">&#9622;</span>CPU Scheduling Lab</div>
+  <h1>Five scheduling algorithms, one workload, side by side.</h1>
+  <p class="sub">Write the processes as a plain text script. The page runs every algorithm on
+    the same jobs and puts the waiting, turnaround and response times next to each other.</p>
+  <ul class="chips">
+    <li style="--acc:#2f6fed"><i></i>FCFS</li>
+    <li style="--acc:#0e9f6e"><i></i>SJN</li>
+    <li style="--acc:#7a5af8"><i></i>SRTN</li>
+    <li style="--acc:#e8850c"><i></i>Priority</li>
+    <li style="--acc:#d6298c"><i></i>Round Robin</li>
+  </ul>
 </header>
 
 <main class="shell">
 
-  <section class="panel script-panel">
-   <div class="script-inner">
-    <div class="panel-head">
-      <div>
-        <span class="kicker">workload</span>
-        <h1>Job script</h1>
-      </div>
-      <span class="badge quiet" id="count">-</span>
+  <section class="card">
+    <div class="card-head">
+      <div><span class="kicker">workload</span><h2>Job script</h2></div>
+      <span class="badge" id="count">&mdash;</span>
     </div>
-
-    <p class="lede">One process per line: <code>name arrival burst priority</code>.
-      The text is the whole input, the page reads it as you type.</p>
+    <p class="hint">One process per line: <code>name arrival burst priority</code></p>
 
     <div class="editor">
       <div class="gutter" id="gutter"></div>
-      <textarea id="script" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="job script"></textarea>
+      <div class="code">
+        <div class="marks" id="marks"></div>
+        <textarea id="script" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="job script"></textarea>
+      </div>
     </div>
 
     <div class="controls">
@@ -45,65 +49,74 @@
         <button type="button" data-example="A">A</button>
         <button type="button" data-example="B">B</button>
         <button type="button" data-example="C">C</button>
-        <button type="button" id="clear">clear</button>
+        <button type="button" id="clear">Clear</button>
       </div>
     </div>
 
     <div class="problems" id="problems" hidden></div>
 
     <details class="help">
-      <summary>how the script is read</summary>
+      <summary>How the script is read</summary>
       <pre># a comment
 quantum 4
 P1   0   7   3
 P2   3   4   2
 P3   5   2</pre>
       <ul>
-        <li>fields: name, arrival, burst, optional priority (0 when left out)</li>
+        <li>fields: name, arrival, burst, and an optional priority (0 when left out)</li>
         <li>spaces, tabs or commas between the fields</li>
         <li><code>quantum 4</code> sets the Round Robin slice for the whole script</li>
         <li>a smaller priority number means a higher priority</li>
       </ul>
     </details>
-   </div>
   </section>
 
-  <section class="panel results">
+  <section class="results">
 
-    <div class="section" id="sec-compare">
-      <div class="section-head"><span class="num">01</span><h2>Comparison</h2>
-        <span class="note">click a row to inspect it</span></div>
+    <div class="card" id="sec-compare">
+      <div class="card-head">
+        <div><span class="kicker">01 &mdash; comparison</span><h2>Every algorithm, same jobs</h2></div>
+        <span class="note">click a row to inspect it</span>
+      </div>
       <p class="verdict" id="verdict"></p>
-      <div class="scroll"><table id="ledger"><thead><tr>
-        <th>algorithm</th><th>avg wait</th><th>avg turnaround</th><th>avg response</th>
-        <th>cpu busy</th><th>switches</th><th>finishes at</th>
-      </tr></thead><tbody></tbody></table></div>
+      <div class="scroll">
+        <table id="ledger"><thead><tr>
+          <th>algorithm</th><th>avg wait</th><th>avg turnaround</th><th>avg response</th>
+          <th>cpu busy</th><th>switches</th><th>finishes at</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
     </div>
 
-    <div class="section" id="sec-timeline">
-      <div class="section-head"><span class="num">02</span><h2>Timeline</h2>
-        <span class="note">one lane per algorithm, shared time axis</span></div>
+    <div class="card" id="sec-timeline">
+      <div class="card-head">
+        <div><span class="kicker">02 &mdash; timeline</span><h2>Who holds the CPU, and when</h2></div>
+        <span class="note">one lane per algorithm</span>
+      </div>
       <figure class="chart">
-        <div id="lanes"></div>
+        <div class="scroll" id="lanes"></div>
         <div class="legend" id="legend"></div>
       </figure>
     </div>
 
-    <div class="section" id="sec-jobs">
-      <div class="section-head"><span class="num">03</span><h2 id="detail-title">Per job</h2>
-        <span class="note" id="detail-note"></span></div>
-      <div class="scroll"><table id="jobs"><thead><tr>
-        <th>job</th><th>arrive</th><th>burst</th><th>prio</th><th>start</th><th>finish</th>
-        <th>turnaround</th><th>wait</th><th>wait shape</th><th>response</th>
-      </tr></thead><tbody></tbody></table></div>
+    <div class="card" id="sec-jobs">
+      <div class="card-head">
+        <div><span class="kicker">03 &mdash; per job</span><h2 id="detail-title">Per job</h2></div>
+        <span class="note" id="detail-note"></span>
+      </div>
+      <div class="scroll">
+        <table id="jobs"><thead><tr>
+          <th>job</th><th>arrive</th><th>burst</th><th>prio</th><th>start</th><th>finish</th>
+          <th>turnaround</th><th>wait</th><th>wait shape</th><th>response</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
     </div>
 
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <span>CPU Scheduling Lab &middot; five algorithms, one workload, computed in the browser</span>
-  <span>the command line version: <code>python lab.py</code></span>
+  <span>command line version: <code>python lab.py</code></span>
 </footer>
 
 <script src="engine.js"></script>
